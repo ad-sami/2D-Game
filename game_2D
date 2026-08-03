@@ -1,0 +1,187 @@
+#include <GL/glut.h>
+#include <stdio.h>
+#include <math.h>
+
+
+float xpos1 = 40.0f,  ypos1 = 40.0f;
+float xpos2 = 120.0f, ypos2 = 40.0f;
+float xpos3 = 120.0f, ypos3 = 120.0f;
+float xpos4 = 40.0f,  ypos4 = 120.0f;
+
+
+float triX1 = 250.0f, triY1 = 280.0f;
+float triX2 = 220.0f, triY2 = 230.0f;
+float triX3 = 280.0f, triY3 = 230.0f;
+float triSize = 25.0f;
+
+
+float deltaX = 45.00f;
+float deltaY = 45.00f;
+
+int anti_clockwise = -15;
+int clockwise = 15;
+
+bool isCaught = false;
+
+float degreesToRadians(float angle) {
+    return angle * (M_PI / 180.0f);
+}
+
+void checkCollision() {
+    float minX = fminf(fminf(xpos1, xpos2), fminf(xpos3, xpos4));
+    float maxX = fmaxf(fmaxf(xpos1, xpos2), fmaxf(xpos3, xpos4));
+    float minY = fminf(fminf(ypos1, ypos2), fminf(ypos3, ypos4));
+    float maxY = fmaxf(fmaxf(ypos1, ypos2), fmaxf(ypos3, ypos4));
+
+    float triCenterX = (triX1 + triX2 + triX3) / 3.0f;
+    float triCenterY = (triY1 + triY2 + triY3) / 3.0f;
+
+    if (triCenterX >= minX && triCenterX <= maxX && triCenterY >= minY && triCenterY <= maxY) {
+        if (!isCaught) {
+            printf("CAUGHT! The square trapped the triangle!\n");
+            isCaught = true;
+        }
+    } else {
+        isCaught = false;
+    }
+}
+
+void display() {
+    glClear(GL_COLOR_BUFFER_BIT);
+    glLoadIdentity();
+
+    if (isCaught) {
+        glColor3f(1.0f, 0.0f, 0.0f);
+    } else {
+        glColor3f(0.0f, 0.7f, 1.0f); 
+    }
+    glBegin(GL_POLYGON);
+        glVertex2f(xpos1, ypos1);
+        glVertex2f(xpos2, ypos2);
+        glVertex2f(xpos3, ypos3);
+        glVertex2f(xpos4, ypos4);
+    glEnd();
+
+    glColor3f(0.0f, 1.0f, 0.4f);
+    glBegin(GL_TRIANGLES);
+        glVertex2f(triX1, triY1);
+        glVertex2f(triX2, triY2);
+        glVertex2f(triX3, triY3);
+    glEnd();
+
+    glutSwapBuffers();
+}
+
+void customization() {
+    glClearColor(0.0, 0.0, 0.0, 1.0);
+}
+
+void reshape(int w, int h) {
+    if (h == 0) h = 1;
+    glViewport(0, 0, (GLsizei)w, (GLsizei)h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0, 500, 0, 500);
+    glMatrixMode(GL_MODELVIEW);
+}
+
+void keyboardfunc(unsigned char key, int x, int y) {
+    switch (key) {
+        case 'w': case 'W':
+            ypos1 += deltaY; ypos2 += deltaY;
+            ypos3 += deltaY; ypos4 += deltaY;
+            break;
+        case 's': case 'S':
+            ypos1 -= deltaY; ypos2 -= deltaY;
+            ypos3 -= deltaY; ypos4 -= deltaY;
+            break;
+        case 'a': case 'A':
+            xpos1 -= deltaX; xpos2 -= deltaX;
+            xpos3 -= deltaX; xpos4 -= deltaX;
+            break;
+        case 'd': case 'D':
+            xpos1 += deltaX; xpos2 += deltaX;
+            xpos3 += deltaX; xpos4 += deltaX;
+            break;
+
+        case 'f': case 'F': {
+            float centerX = (xpos1 + xpos3) / 2.0f;
+            float centerY = (ypos1 + ypos3) / 2.0f;
+            float angle = degreesToRadians(anti_clockwise);
+            float temp;
+
+            temp = xpos1 - centerX;
+            xpos1 = centerX + (temp * cos(angle) - (ypos1 - centerY) * sin(angle));
+            ypos1 = centerY + (temp * sin(angle) + (ypos1 - centerY) * cos(angle));
+
+            temp = xpos2 - centerX;
+            xpos2 = centerX + (temp * cos(angle) - (ypos2 - centerY) * sin(angle));
+            ypos2 = centerY + (temp * sin(angle) + (ypos2 - centerY) * cos(angle));
+
+            temp = xpos3 - centerX;
+            xpos3 = centerX + (temp * cos(angle) - (ypos3 - centerY) * sin(angle));
+            ypos3 = centerY + (temp * sin(angle) + (ypos3 - centerY) * cos(angle));
+
+            temp = xpos4 - centerX;
+            xpos4 = centerX + (temp * cos(angle) - (ypos4 - centerY) * sin(angle));
+            ypos4 = centerY + (temp * sin(angle) + (ypos4 - centerY) * cos(angle));
+            break;
+        }
+        case 'g': case 'G': {
+            float centerX = (xpos1 + xpos3) / 2.0f;
+            float centerY = (ypos1 + ypos3) / 2.0f;
+            float angle = degreesToRadians(clockwise);
+            float temp;
+
+            temp = xpos1 - centerX;
+            xpos1 = centerX + (temp * cos(angle) - (ypos1 - centerY) * sin(angle));
+            ypos1 = centerY + (temp * sin(angle) + (ypos1 - centerY) * cos(angle));
+
+            temp = xpos2 - centerX;
+            xpos2 = centerX + (temp * cos(angle) - (ypos2 - centerY) * sin(angle));
+            ypos2 = centerY + (temp * sin(angle) + (ypos2 - centerY) * cos(angle));
+
+            temp = xpos3 - centerX;
+            xpos3 = centerX + (temp * cos(angle) - (ypos3 - centerY) * sin(angle));
+            ypos3 = centerY + (temp * sin(angle) + (ypos3 - centerY) * cos(angle));
+
+            temp = xpos4 - centerX;
+            xpos4 = centerX + (temp * cos(angle) - (ypos4 - centerY) * sin(angle));
+            ypos4 = centerY + (temp * sin(angle) + (ypos4 - centerY) * cos(angle));
+            break;
+        }
+    }
+    checkCollision();
+    glutPostRedisplay();
+}
+
+void onMouseClick(int button, int state_click, int x, int y) {
+    if (button == GLUT_LEFT_BUTTON && state_click == GLUT_DOWN) {
+        int oglY = 500 - y;
+
+        triX1 = x;               triY1 = oglY + triSize;
+        triX2 = x - triSize;     triY2 = oglY - triSize;
+        triX3 = x + triSize;     triY3 = oglY - triSize;
+
+        checkCollision();
+        glutPostRedisplay();
+    }
+}
+
+int main(int argc, char **argv) {
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE);
+
+    glutInitWindowPosition(100, 50);
+    glutInitWindowSize(500, 500);
+    glutCreateWindow("Game Window: Balanced High-Speed Setup");
+
+    glutDisplayFunc(display);
+    glutReshapeFunc(reshape);
+    glutKeyboardFunc(keyboardfunc);
+    glutMouseFunc(onMouseClick);
+
+    customization();
+    glutMainLoop();
+    return 0;
+}
